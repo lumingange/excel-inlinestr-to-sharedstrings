@@ -33,6 +33,7 @@ memoQ 的 **多语言分隔文本（Multilingual Delimited Text）过滤器**只
 | `tests/test_excel_fast_fix.py` | 回归测试（7 个用例；Windows 上同时测 Python CLI 和 exe） |
 | `dist/ExcelFastFix.exe` | 中文界面成品（约 46 KB） |
 | `dist/ExcelFastFix_EN.exe` | 英文界面成品（约 47 KB） |
+| `dist/ExcelFastFix-macOS-2.7.zip` | macOS 打包（`cli/` + `mac/` + 样例 + `README-macOS.md`；需要 Python 3） |
 | `build.ps1` / `build.bat` | 编译脚本（.NET Framework 4.x `csc`） |
 | `docs/` | 使用说明、代码说明、界面截图 |
 | `examples/` | 合成样例（`inlineStr` 原始 / 转换后） |

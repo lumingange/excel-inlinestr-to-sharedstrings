@@ -11,8 +11,9 @@ skip top N rows).
 **How it works:** It rewrites the XLSX structure directly; Microsoft Excel is not required.
 
 **Requirements:** Windows 10 / 11 + .NET Framework 4.x (included); no Excel needed.
-**Other platforms:** macOS / Linux can use the zero-dependency Python 3 CLI (`cli/excel_fast_fix.py`);
-macOS also has a double-click launcher (`mac/ExcelFastFix.command`). See the repository `README.md`
+**macOS / Linux:** use the zero-dependency Python 3 CLI (`cli/excel_fast_fix.py`); on macOS there is also
+`dist\ExcelFastFix-macOS-2.7.zip` (double-click launcher `mac/ExcelFastFix.command`, CLI, and instructions).
+Extract it keeping the `cli/` and `mac/` folders; Python 3 is required. See the repository `README.md`
 for full CLI parameters.
 
 ---

@@ -41,12 +41,14 @@ It rewrites the XLSX structure directly — **Microsoft Excel is not required**.
 4. Click Start
 5. Import the files from the output folder into memoQ with the Multilingual Delimited Text filter
 
-### macOS double-click launcher
-**The macOS edition is not an exe / app installer**; download the repository files and keep the
-`cli/` and `mac/` folders in their relative positions.
+### macOS (zip package)
+**Download:** [`dist/ExcelFastFix-macOS-2.7.zip`](dist/ExcelFastFix-macOS-2.7.zip) (or download the whole repository).
+
+**The macOS edition is not an exe / app installer**; after extracting, keep the `cli/` and `mac/`
+folders in their relative positions.
 
 1. Check `python3`: run `python3 --version` in Terminal; if missing, run `xcode-select --install` or install Python 3 from python.org
-2. Download the repository (Code → Download ZIP, or `git clone`)
+2. Extract the zip (or download the repository)
 3. Double-click `mac/ExcelFastFix.command`; on first run, right-click → Open if Gatekeeper prompts, or run `chmod +x mac/ExcelFastFix.command`
 4. Pick files/folder, output location, and optional cleanup options via native dialogs
 
@@ -87,6 +89,7 @@ See [docs/CODE_NOTES.zh-CN.md](docs/CODE_NOTES.zh-CN.md) (Chinese).
 | `tests/test_excel_fast_fix.py` | Regression test suite (`mc:Ignorable`, unmerge fill, row shifting, etc.) |
 | `dist/ExcelFastFix.exe` | Chinese UI build |
 | `dist/ExcelFastFix_EN.exe` | English UI build |
+| `dist/ExcelFastFix-macOS-2.7.zip` | macOS package (`cli/` + `mac/` + samples + `README-macOS.md`; requires Python 3) |
 | `build.ps1`, `build.bat` | Build scripts (.NET Framework 4.x `csc`) |
 | `docs/USAGE.en.md` | Usage guide (English) |
 | `docs/USAGE.zh-CN.md` | Usage guide (Chinese) |

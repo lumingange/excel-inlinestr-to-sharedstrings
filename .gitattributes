@@ -10,4 +10,5 @@
 *.exe binary
 *.dll binary
 *.xlsx binary
+*.zip binary
 *.png binary

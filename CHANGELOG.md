@@ -10,6 +10,7 @@
   - Skip top N rows before trimming leading empty rows.
 - Cross-platform zero-dependency Python 3 CLI (`cli/excel_fast_fix.py`) supporting macOS, Windows, and Linux.
 - macOS double-click launcher (`mac/ExcelFastFix.command`) using native Finder dialogs.
+- macOS zip package `dist/ExcelFastFix-macOS-2.7.zip` (`cli/` + `mac/` + samples + `README-macOS.md`; requires Python 3).
 
 ### Fixed
 - Extracted shared XML-based core (`src/XlsxFixCore.cs`) using `System.Xml.Linq` to fix `inlineStr` edge cases: non-standard/case-variant worksheet filenames, namespace-prefixed tags (`<x:c>`, `<x:t>`, `<x:si>`), accurate `<sst count>` calculation, safe `rIdSharedStrings` collision handling, and clear rejection of legacy `.xls`/`.xlsb` binary files.

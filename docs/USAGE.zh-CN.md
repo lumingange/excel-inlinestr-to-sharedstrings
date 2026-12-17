@@ -10,8 +10,9 @@
 **原理：** 直接改写 xlsx 内部的 XML 结构，**不依赖 Microsoft Excel**。
 
 **系统要求：** Windows 10 / 11 + .NET Framework 4.x（系统自带）；不需要安装其他软件。
-**其他平台：** macOS / Linux 可用 Python 3 命令行版本（`cli/excel_fast_fix.py`，零第三方依赖）；
-macOS 另有双击脚本 `mac/ExcelFastFix.command`。详细参数见仓库 `README.md`。
+**macOS / Linux：** 可用 Python 3 命令行版本（`cli/excel_fast_fix.py`，零第三方依赖）；
+macOS 另有 `dist\ExcelFastFix-macOS-2.7.zip`（内含双击脚本 `mac/ExcelFastFix.command`、CLI 和说明），
+解压后保留 `cli/` 与 `mac/` 目录结构即可，本机需要 Python 3。详细参数见仓库 `README.md`。
 
 ---
 

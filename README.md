@@ -38,11 +38,13 @@
 4. 点「开始处理」
 5. 用 memoQ 的「多语言分隔文本」过滤器导入输出目录里的文件
 
-### macOS 双击使用
-**macOS 版不是 exe / app 安装包**；需要下载仓库文件，并保留 `cli/` 和 `mac/` 两个目录的相对位置。
+### macOS（zip 包）
+**下载：** [`dist/ExcelFastFix-macOS-2.7.zip`](dist/ExcelFastFix-macOS-2.7.zip)（也可以下载整个仓库）。
+
+**macOS 版不是 exe / app 安装包**；解压后请保留 `cli/` 和 `mac/` 两个目录的相对位置。
 
 1. 确认有 `python3`：终端执行 `python3 --version`；没有的话运行 `xcode-select --install`（安装命令行工具）或从 python.org 安装 Python 3
-2. 下载仓库（Code → Download ZIP 解压，或 `git clone`）
+2. 解压 zip（或下载仓库）
 3. 双击 `mac/ExcelFastFix.command`；首次运行若被系统拦截：右键 → 打开，或终端执行一次 `chmod +x mac/ExcelFastFix.command`
 4. 按弹窗依次选择文件/文件夹、输出位置和可选预处理项即可处理
 
@@ -84,6 +86,7 @@ inlineStr → 共享字符串 的转换。详见 [docs/CODE_NOTES.zh-CN.md](docs
 | `tests/test_excel_fast_fix.py` | 回归测试脚本（覆盖 `mc:Ignorable`、合并单元格填值、删行等） |
 | `dist/ExcelFastFix.exe` | 中文界面成品 |
 | `dist/ExcelFastFix_EN.exe` | 英文界面成品 |
+| `dist/ExcelFastFix-macOS-2.7.zip` | macOS 版打包（`cli/` + `mac/` + 样例 + `README-macOS.md`；需要 Python 3） |
 | `build.ps1` / `build.bat` | 编译脚本（.NET Framework 4.x `csc`） |
 | `docs/USAGE.zh-CN.md` | 使用说明（中文） |
 | `docs/USAGE.en.md` | 使用说明（English） |

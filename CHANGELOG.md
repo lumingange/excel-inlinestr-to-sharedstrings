@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.7 — 2026-12-17
 
 ### Added
 - CLI mode for Windows executables (`ExcelFastFix.exe` / `ExcelFastFix_EN.exe`) with `--in`, `--out`, `--unmerge`, `--trim-top-empty`, `--skip-top-rows`, `--memoq-clean`, `--overwrite`, `--flat`.

@@ -39,8 +39,17 @@
 5. 用 memoQ 的「多语言分隔文本」过滤器导入输出目录里的文件
 
 ### macOS 双击使用
-1. 双击 `mac/ExcelFastFix.command`（首次运行若系统拦截，右键 → 打开，或在终端执行一次 `chmod +x mac/ExcelFastFix.command`）
-2. 按弹窗依次选择文件/文件夹、输出目录和可选预处理项即可自动处理
+**macOS 版不是 exe / app 安装包**；需要下载仓库文件，并保留 `cli/` 和 `mac/` 两个目录的相对位置。
+
+1. 确认有 `python3`：终端执行 `python3 --version`；没有的话运行 `xcode-select --install`（安装命令行工具）或从 python.org 安装 Python 3
+2. 下载仓库（Code → Download ZIP 解压，或 `git clone`）
+3. 双击 `mac/ExcelFastFix.command`；首次运行若被系统拦截：右键 → 打开，或终端执行一次 `chmod +x mac/ExcelFastFix.command`
+4. 按弹窗依次选择文件/文件夹、输出位置和可选预处理项即可处理
+
+也可以在终端直接运行 Python CLI：
+```bash
+python3 cli/excel_fast_fix.py --in input_dir --out output_dir --memoq-clean
+```
 
 ### 命令行（CLI）模式（Windows / macOS / Linux 通用参数）
 ```bash

@@ -42,8 +42,18 @@ It rewrites the XLSX structure directly — **Microsoft Excel is not required**.
 5. Import the files from the output folder into memoQ with the Multilingual Delimited Text filter
 
 ### macOS double-click launcher
-1. Double-click `mac/ExcelFastFix.command` (on first run, right-click → Open if Gatekeeper prompts, or run `chmod +x mac/ExcelFastFix.command`)
-2. Pick files/folder, output folder, and optional cleanup options via native Finder dialogs
+**The macOS edition is not an exe / app installer**; download the repository files and keep the
+`cli/` and `mac/` folders in their relative positions.
+
+1. Check `python3`: run `python3 --version` in Terminal; if missing, run `xcode-select --install` or install Python 3 from python.org
+2. Download the repository (Code → Download ZIP, or `git clone`)
+3. Double-click `mac/ExcelFastFix.command`; on first run, right-click → Open if Gatekeeper prompts, or run `chmod +x mac/ExcelFastFix.command`
+4. Pick files/folder, output location, and optional cleanup options via native dialogs
+
+You can also run the Python CLI directly in Terminal:
+```bash
+python3 cli/excel_fast_fix.py --in input_dir --out output_dir --memoq-clean
+```
 
 ### CLI mode (Windows / macOS / Linux)
 ```bash

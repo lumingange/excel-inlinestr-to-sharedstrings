@@ -1,18 +1,19 @@
-# Excel Fast Fix (English UI edition)
+# ExcelFastFix (English UI edition) — Usage Guide
 
-**File:** `ExcelFastFix_EN.exe` (30 KB)
+**File:** `dist\ExcelFastFix_EN.exe` (about 47 KB, English UI)
+**Chinese UI:** `dist\ExcelFastFix.exe` (about 46 KB, same features)
 
 **Purpose:** Convert cells stored as inline strings (`t="inlineStr"`) in an XLSX workbook into
 shared strings (`t="s"`), so that memoQ's **Multilingual Delimited Text** filter can read them.
-
-**Background:** XLSX cells can store text in three ways: shared strings (`t="s"`), formula
-results (`t="str"`), and inline strings (`t="inlineStr"`). The Multilingual Delimited Text
-filter handles the first two but not inline strings, so such cells import into memoQ as empty
-(0 words) and some files also fail on export. Feishu/Lark-exported XLSX files use inline strings.
+Optional cleanup for irregular spreadsheets is also available (unmerge + fill, remove top empty rows,
+skip top N rows).
 
 **How it works:** It rewrites the XLSX structure directly; Microsoft Excel is not required.
 
-**Scope:** Verified with files exported from Feishu/Lark. Other tools' output has not been tested.
+**Requirements:** Windows 10 / 11 + .NET Framework 4.x (included); no Excel needed.
+**Other platforms:** macOS / Linux can use the zero-dependency Python 3 CLI (`cli/excel_fast_fix.py`);
+macOS also has a double-click launcher (`mac/ExcelFastFix.command`). See the repository `README.md`
+for full CLI parameters.
 
 ---
 
@@ -22,8 +23,9 @@ filter handles the first two but not inline strings, so such cells import into m
 1. Double-click ExcelFastFix_EN.exe
 2. Select the source folder (or Select Files / drag & drop)
 3. Select the output folder (keep it separate from the source folder)
-4. Click Start
-5. Import the files from the output folder into memoQ
+4. Optionally tick the cleanup options / set the number of top rows to skip
+5. Click Start
+6. Import the files from the output folder into memoQ
 ```
 
 **Selection options**
@@ -37,10 +39,31 @@ filter handles the first two but not inline strings, so such cells import into m
 **Processing rules**
 
 - Recurses into subfolders and preserves the folder structure (`Preserve subfolder structure`).
-- Processes only `.xlsx` / `.xlsm` / `.xls` / `.xlsb`.
+- Supports `.xlsx` / `.xlsm`; legacy `.xls` / `.xlsb` fail with a message (save as `.xlsx` first).
 - Files that need no conversion are copied to the output folder unchanged.
 - Existing output files are skipped by default; tick `Overwrite existing output files` to redo.
 - Source files are never modified.
+
+---
+
+## Optional cleanup (off by default)
+
+For irregular source spreadsheets whose header is not on row 1 or that contain merged cells:
+
+| Option | Effect | CLI flag |
+|---|---|---|
+| Unmerge cells and fill value | Splits merged cells and copies the top-left value into every cell | `--unmerge` |
+| Remove top empty rows | Deletes leading empty rows so the first non-empty row becomes row 1 | `--trim-top-empty` |
+| Skip top N rows | Removes the first N rows (by Excel row number) | `--skip-top-rows N` |
+
+With these options off, behaviour is identical to the old version (inlineStr → sharedStrings only).
+`--memoq-clean` is shorthand for unmerge + remove top empty rows.
+
+**Use only on plain source/translation tables:**
+- Row shifting updates row numbers, cell refs, `dimension`, `mergeCells`, and `autoFilter`;
+  formula references, defined names, conditional formatting, data validations, hyperlinks, and
+  Excel Tables are not rewritten.
+- Unmerge-and-fill copies cached `<v>` values rather than `<f>` formulas from merged top-left cells.
 
 ---
 
@@ -49,27 +72,54 @@ filter handles the first two but not inline strings, so such cells import into m
 **Does**
 
 - Finds every `t="inlineStr"` cell.
-- Moves the text into `xl/sharedStrings.xml`.
+- Moves the text into `xl/sharedStrings.xml` (deduplicated).
 - Rewrites the cell as `t="s"` + index.
 - Adds the declarations in `[Content_Types].xml` and `workbook.xml.rels` if missing.
-- Leaves everything else (styles, formulas, charts, merged cells) untouched.
+- Supports non-standard worksheet names and namespace-prefixed XML (`<x:c>` / `<x:t>`).
+- Leaves everything else (styles, formulas, charts, merged cells) untouched by default.
+- Optional: unmerge + fill / remove top empty rows / skip top N rows.
 
 **Does not**
 
 - Change text content.
-- Change styles or structure, or touch formulas.
-- Handle legacy `.xls` (binary format).
+- Handle legacy `.xls` / `.xlsb` (binary format; rejected with a message).
 - Process files over 120 MB (skipped with a message).
+
+---
+
+## CLI and macOS (optional)
+
+**With arguments, the Windows executables run in CLI mode; without arguments, the GUI opens.**
+
+```powershell
+# Batch convert + optional cleanup
+dist\ExcelFastFix_EN.exe --in input_dir --out output_dir --memoq-clean --overwrite
+
+# Row 1 title, row 2 empty, row 3 header:
+dist\ExcelFastFix_EN.exe --in sample.xlsx --out fixed.xlsx --skip-top-rows 1 --trim-top-empty
+```
+
+Flags: `--unmerge`, `--trim-top-empty`, `--skip-top-rows N`, `--memoq-clean`, `--overwrite`, `--flat`.
+
+**macOS / Linux:**
+
+```bash
+python3 cli/excel_fast_fix.py --in input_dir --out output_dir --memoq-clean --overwrite
+```
+
+On macOS you can also double-click `mac/ExcelFastFix.command` and choose input/output via dialogs
+(Python 3 is required; no third-party packages).
 
 ---
 
 ## Known limits
 
 - Files over 120 MB are skipped (the whole XML is loaded into memory).
-- Legacy `.xls` files are not processed.
+- Legacy `.xls` / `.xlsb` files are rejected with a message.
 - Encrypted / password-protected xlsx files will fail.
 - Rich text with multiple runs (`<r>`) is flattened to plain text; formatting is lost
   (no impact on translation, but note it if partial bold inside a cell matters).
+- See the cleanup section above for the limits of unmerge / row shifting.
 
 ---
 
@@ -86,14 +136,15 @@ Import the processed file into memoQ with the **Multilingual Delimited Text** fi
 
 ## Source and build
 
-**Source:** `src\ExcelFastFix_EN.cs`
+**Source:** `src\ExcelFastFix_EN.cs` (UI) + `src\XlsxFixCore.cs` (shared XML core)
 
 ```
 csc /target:winexe /out:ExcelFastFix_EN.exe ^
     /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
     /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll ^
-    ExcelFastFix_EN.cs
+    /r:System.Xml.dll /r:System.Xml.Linq.dll ^
+    src\ExcelFastFix_EN.cs src\XlsxFixCore.cs
 ```
 
-**Note:** The only differences from the Chinese edition (`ExcelFastFix.cs` / `ExcelFastFix.exe`)
-are the interface text and font (English UI, Segoe UI). Conversion logic is identical.
+**Note:** The Chinese and English editions differ only in UI text/font; conversion logic is shared
+in `src\XlsxFixCore.cs`. Use `build.ps1` to rebuild both.

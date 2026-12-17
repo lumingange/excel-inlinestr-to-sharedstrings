@@ -15,7 +15,9 @@ $refs = @(
     '/r:System.Windows.Forms.dll',
     '/r:System.Drawing.dll',
     '/r:System.IO.Compression.dll',
-    '/r:System.IO.Compression.FileSystem.dll'
+    '/r:System.IO.Compression.FileSystem.dll',
+    '/r:System.Xml.dll',
+    '/r:System.Xml.Linq.dll'
 )
 
 $dist = Join-Path $root 'dist'
@@ -23,10 +25,12 @@ if (-not (Test-Path -LiteralPath $dist)) {
     New-Item -ItemType Directory -Path $dist | Out-Null
 }
 
-& $csc /nologo /target:winexe /optimize+ /platform:anycpu "/out:$dist\ExcelFastFix.exe" @refs (Join-Path $root 'src\ExcelFastFix.cs')
+$core = Join-Path $root 'src\XlsxFixCore.cs'
+
+& $csc /nologo /target:winexe /optimize+ /platform:anycpu "/out:$dist\ExcelFastFix.exe" @refs (Join-Path $root 'src\ExcelFastFix.cs') $core
 if ($LASTEXITCODE -ne 0) { throw "build failed (Chinese UI), exit $LASTEXITCODE" }
 
-& $csc /nologo /target:winexe /optimize+ /platform:anycpu "/out:$dist\ExcelFastFix_EN.exe" @refs (Join-Path $root 'src\ExcelFastFix_EN.cs')
+& $csc /nologo /target:winexe /optimize+ /platform:anycpu "/out:$dist\ExcelFastFix_EN.exe" @refs (Join-Path $root 'src\ExcelFastFix_EN.cs') $core
 if ($LASTEXITCODE -ne 0) { throw "build failed (English UI), exit $LASTEXITCODE" }
 
 Write-Host "Build OK:"

@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- CLI mode for Windows executables (`ExcelFastFix.exe` / `ExcelFastFix_EN.exe`) with `--in`, `--out`, `--unmerge`, `--trim-top-empty`, `--skip-top-rows`, `--memoq-clean`, `--overwrite`, `--flat`.
+- Optional irregular Excel cleanup (opt-in, off by default in both GUI and CLI):
+  - Unmerge cells and fill all cells in each merged range with the top-left value.
+  - Remove leading empty rows so the first non-empty row becomes row 1 (for memoQ Multilingual Delimited Text header detection).
+  - Skip top N rows before trimming leading empty rows.
+- Cross-platform zero-dependency Python 3 CLI (`cli/excel_fast_fix.py`) supporting macOS, Windows, and Linux.
+- macOS double-click launcher (`mac/ExcelFastFix.command`) using native Finder dialogs.
+
+### Fixed
+- Extracted shared XML-based core (`src/XlsxFixCore.cs`) using `System.Xml.Linq` to fix `inlineStr` edge cases: non-standard/case-variant worksheet filenames, namespace-prefixed tags (`<x:c>`, `<x:t>`, `<x:si>`), accurate `<sst count>` calculation, safe `rIdSharedStrings` collision handling, and clear rejection of legacy `.xls`/`.xlsb` binary files.
+
 ## 2.6 — 2026-12-17
 
 ### Added

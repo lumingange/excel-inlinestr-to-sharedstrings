@@ -244,7 +244,8 @@ namespace ExcelFastFix
         private DropZone drop;
         private FlatButton btnFolder, btnFiles, btnOut, btnStart, btnClear;
         private TextBox txtDst;
-        private CheckBox chkKeepTree, chkOverwrite;
+        private CheckBox chkKeepTree, chkOverwrite, chkUnmerge, chkTrimTopEmpty;
+        private NumericUpDown numSkipTopRows;
         private Panel progressHost;
         private Label lblStatus, lblSelection;
         private RichTextBox log;
@@ -264,11 +265,11 @@ namespace ExcelFastFix
         public MainForm()
         {
             Text = "Excel 快速修复";
-            ClientSize = new Size(920, 700);
+            ClientSize = new Size(920, 736);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Bg;
             Font = new Font("Microsoft YaHei UI", 9F);
-            MinimumSize = new Size(820, 620);
+            MinimumSize = new Size(820, 656);
             DoubleBuffered = true;
 
             // 标题
@@ -356,23 +357,49 @@ namespace ExcelFastFix
             chkOverwrite.ForeColor = TextMuted;
             chkOverwrite.Left = 400; chkOverwrite.Top = 344; chkOverwrite.Width = 240;
 
+            chkUnmerge = new CheckBox();
+            chkUnmerge.Text = "取消合并单元格并填充值";
+            chkUnmerge.Checked = false;
+            chkUnmerge.ForeColor = TextMuted;
+            chkUnmerge.Left = 130; chkUnmerge.Top = 374; chkUnmerge.Width = 220;
+
+            chkTrimTopEmpty = new CheckBox();
+            chkTrimTopEmpty.Text = "删除顶部空白行（使标题行置顶）";
+            chkTrimTopEmpty.Checked = false;
+            chkTrimTopEmpty.ForeColor = TextMuted;
+            chkTrimTopEmpty.Left = 360; chkTrimTopEmpty.Top = 374; chkTrimTopEmpty.Width = 260;
+
+            Label lblSkip = new Label();
+            lblSkip.Text = "跳过顶部前";
+            lblSkip.ForeColor = TextMuted;
+            lblSkip.Left = 635; lblSkip.Top = 377; lblSkip.Width = 76; lblSkip.Height = 20;
+
+            numSkipTopRows = new NumericUpDown();
+            numSkipTopRows.Minimum = 0; numSkipTopRows.Maximum = 100; numSkipTopRows.Value = 0;
+            numSkipTopRows.Left = 712; numSkipTopRows.Top = 374; numSkipTopRows.Width = 56;
+
+            Label lblSkipUnit = new Label();
+            lblSkipUnit.Text = "行";
+            lblSkipUnit.ForeColor = TextMuted;
+            lblSkipUnit.Left = 774; lblSkipUnit.Top = 377; lblSkipUnit.Width = 24; lblSkipUnit.Height = 20;
+
             // 开始按钮
             btnStart = new FlatButton();
             btnStart.Text = "开始处理";
             btnStart.Primary = true; btnStart.Accent = Accent;
             btnStart.Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Bold);
-            btnStart.Left = 32; btnStart.Top = 378; btnStart.Width = 160; btnStart.Height = 46;
+            btnStart.Left = 32; btnStart.Top = 412; btnStart.Width = 160; btnStart.Height = 46;
             btnStart.Click += delegate { StartWork(); };
 
             lblStatus = new Label();
             lblStatus.Text = "就绪";
             lblStatus.ForeColor = TextMuted;
-            lblStatus.Left = 208; lblStatus.Top = 392; lblStatus.Width = 680; lblStatus.Height = 22;
+            lblStatus.Left = 208; lblStatus.Top = 426; lblStatus.Width = 680; lblStatus.Height = 22;
             lblStatus.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
             // 进度条
             progressHost = new Panel();
-            progressHost.Left = 32; progressHost.Top = 434; progressHost.Width = 856; progressHost.Height = 8;
+            progressHost.Left = 32; progressHost.Top = 468; progressHost.Width = 856; progressHost.Height = 8;
             progressHost.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             progressHost.BackColor = Bg;
             progressHost.Paint += delegate(object s, PaintEventArgs e)
@@ -396,7 +423,7 @@ namespace ExcelFastFix
 
             // 日志（圆角白卡）
             Panel logHost = new Panel();
-            logHost.Left = 32; logHost.Top = 456; logHost.Width = 856; logHost.Height = 216;
+            logHost.Left = 32; logHost.Top = 490; logHost.Width = 856; logHost.Height = 216;
             logHost.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             logHost.BackColor = Bg;
             logHost.Paint += delegate(object s, PaintEventArgs e)
@@ -426,6 +453,8 @@ namespace ExcelFastFix
             Controls.Add(btnFolder); Controls.Add(btnFiles); Controls.Add(btnClear);
             Controls.Add(lo); Controls.Add(txtDst); Controls.Add(btnOut);
             Controls.Add(chkKeepTree); Controls.Add(chkOverwrite);
+            Controls.Add(chkUnmerge); Controls.Add(chkTrimTopEmpty);
+            Controls.Add(lblSkip); Controls.Add(numSkipTopRows); Controls.Add(lblSkipUnit);
             Controls.Add(btnStart); Controls.Add(lblStatus);
             Controls.Add(progressHost); Controls.Add(logHost); logHost.Controls.Add(log);
 
@@ -551,7 +580,13 @@ namespace ExcelFastFix
             Log("输出：" + dst);
             Log("----------------------------------------");
 
-            worker = new Thread(delegate () { Run(baseDir, dst, files); });
+            ConvertOptions opts = new ConvertOptions();
+            opts.UnmergeFill = chkUnmerge.Checked;
+            opts.TrimTopEmptyRows = chkTrimTopEmpty.Checked;
+            opts.SkipTopRows = (int)numSkipTopRows.Value;
+            opts.English = false;
+
+            worker = new Thread(delegate () { Run(baseDir, dst, files, opts); });
             worker.IsBackground = true;
             worker.Start();
         }
@@ -592,7 +627,7 @@ namespace ExcelFastFix
             catch (Exception ex) { if (logErr) Log("跳过目录：" + dir + " — " + ex.Message); }
         }
 
-        private void Run(string src, string dst, List<string> files)
+        private void Run(string src, string dst, List<string> files, ConvertOptions opts)
         {
             try
             {
@@ -619,7 +654,7 @@ namespace ExcelFastFix
                     try
                     {
                         string msg;
-                        bool ok = XlsxFix.Convert(f, outPath, out msg);
+                        bool ok = XlsxFix.Convert(f, outPath, opts, out msg);
                         sw.Stop();
                         if (ok) { okCount++; Log(string.Format("✓ {0}   {1:N2}s   {2}", rel, sw.Elapsed.TotalSeconds, msg)); }
                         else { failCount++; Log(string.Format("✗ {0} — {1}", rel, msg)); }
@@ -656,190 +691,16 @@ namespace ExcelFastFix
         }
 
         [STAThread]
-        public static void Main()
+        public static int Main(string[] args)
         {
+            if (args != null && args.Length > 0)
+            {
+                return CliRunner.Run(args, false);
+            }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new MainForm());
-        }
-    }
-
-    // ==================== 核心：xlsx 结构改写 ====================
-    internal static class XlsxFix
-    {
-        private const string NS_MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
-        private const string NS_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-        private const string CT_SHARED = "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml";
-
-        private static readonly Regex CellRx = new Regex(@"<c\b([^>]*?)(?:/>|>(.*?)</c>)",
-            RegexOptions.Singleline | RegexOptions.Compiled);
-        private static readonly Regex TRx = new Regex(@"<t\b[^>]*>(.*?)</t>",
-            RegexOptions.Singleline | RegexOptions.Compiled);
-
-        public static bool Convert(string inPath, string outPath, out string msg)
-        {
-            msg = "";
-            if (new FileInfo(inPath).Length > 120L * 1024 * 1024) { msg = "超过 120 MB，已跳过"; return false; }
-
-            Dictionary<string, byte[]> entries = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
-            List<string> order = new List<string>();
-            using (FileStream fs = File.OpenRead(inPath))
-            using (ZipArchive zin = new ZipArchive(fs, ZipArchiveMode.Read))
-            {
-                foreach (ZipArchiveEntry e in zin.Entries)
-                {
-                    using (Stream s = e.Open())
-                    using (MemoryStream ms = new MemoryStream())
-                    {
-                        s.CopyTo(ms);
-                        entries[e.FullName] = ms.ToArray();
-                        order.Add(e.FullName);
-                    }
-                }
-            }
-            if (!entries.ContainsKey("[Content_Types].xml")) { msg = "不是有效的 xlsx"; return false; }
-
-            List<string> si = new List<string>();
-            Dictionary<string, int> index = new Dictionary<string, int>(StringComparer.Ordinal);
-            if (entries.ContainsKey("xl/sharedStrings.xml"))
-            {
-                string ss = Encoding.UTF8.GetString(entries["xl/sharedStrings.xml"]);
-                foreach (Match m in Regex.Matches(ss, @"<si\b[^>]*>(.*?)</si>|<si\s*/>", RegexOptions.Singleline))
-                {
-                    string inner = m.Groups[1].Success ? m.Groups[1].Value : "";
-                    index[PlainText(inner)] = si.Count;
-                    si.Add(inner);
-                }
-            }
-
-            int cells = 0;
-            foreach (string name in order)
-            {
-                if (!Regex.IsMatch(name, @"^xl/worksheets/sheet\d+\.xml$")) continue;
-                string xml = Encoding.UTF8.GetString(entries[name]);
-                if (xml.IndexOf("inlineStr", StringComparison.Ordinal) < 0) continue;
-
-                string replaced = CellRx.Replace(xml, delegate (Match m)
-                {
-                    string attrs = m.Groups[1].Value;
-                    if (attrs.IndexOf("inlineStr", StringComparison.Ordinal) < 0) return m.Value;
-                    string body = m.Groups[2].Success ? m.Groups[2].Value : "";
-                    string text = PlainText(body);
-
-                    int idx;
-                    if (!index.TryGetValue(text, out idx))
-                    {
-                        idx = si.Count;
-                        index[text] = idx;
-                        si.Add("<t xml:space=\"preserve\">" + Esc(text) + "</t>");
-                    }
-                    cells++;
-
-                    string r = Attr(attrs, "r"), s = Attr(attrs, "s");
-                    StringBuilder sb = new StringBuilder("<c");
-                    if (r != null) sb.Append(" r=\"").Append(r).Append('"');
-                    if (s != null) sb.Append(" s=\"").Append(s).Append('"');
-                    sb.Append(" t=\"s\"><v>").Append(idx).Append("</v></c>");
-                    return sb.ToString();
-                });
-
-                entries[name] = Encoding.UTF8.GetBytes(replaced);
-            }
-
-            if (cells == 0)
-            {
-                try
-                {
-                    if (!string.Equals(Path.GetFullPath(inPath), Path.GetFullPath(outPath), StringComparison.OrdinalIgnoreCase))
-                    {
-                        if (File.Exists(outPath)) File.Delete(outPath);
-                        File.Copy(inPath, outPath, true);
-                    }
-                    msg = "无需转换，已复制";
-                    return true;
-                }
-                catch (Exception ex) { msg = "复制失败：" + ex.Message; return false; }
-            }
-
-            StringBuilder sst = new StringBuilder();
-            sst.Append("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n");
-            sst.Append("<sst xmlns=\"").Append(NS_MAIN).Append("\" count=\"").Append(cells)
-               .Append("\" uniqueCount=\"").Append(si.Count).Append("\">");
-            foreach (string s in si) sst.Append("<si>").Append(s).Append("</si>");
-            sst.Append("</sst>");
-            entries["xl/sharedStrings.xml"] = Encoding.UTF8.GetBytes(sst.ToString());
-            if (!order.Contains("xl/sharedStrings.xml")) order.Add("xl/sharedStrings.xml");
-
-            string ct = Encoding.UTF8.GetString(entries["[Content_Types].xml"]);
-            if (ct.IndexOf("/xl/sharedStrings.xml", StringComparison.OrdinalIgnoreCase) < 0)
-                entries["[Content_Types].xml"] = Encoding.UTF8.GetBytes(
-                    ct.Replace("</Types>", "<Override PartName=\"/xl/sharedStrings.xml\" ContentType=\"" + CT_SHARED + "\"/></Types>"));
-
-            if (entries.ContainsKey("xl/_rels/workbook.xml.rels"))
-            {
-                string rels = Encoding.UTF8.GetString(entries["xl/_rels/workbook.xml.rels"]);
-                if (rels.IndexOf("sharedStrings", StringComparison.OrdinalIgnoreCase) < 0)
-                    entries["xl/_rels/workbook.xml.rels"] = Encoding.UTF8.GetBytes(
-                        rels.Replace("</Relationships>",
-                            "<Relationship Id=\"rIdSharedStrings\" Type=\"" + NS_REL + "/sharedStrings\" Target=\"sharedStrings.xml\"/></Relationships>"));
-            }
-
-            if (File.Exists(outPath)) File.Delete(outPath);
-            using (FileStream fo = File.Create(outPath))
-            using (ZipArchive zout = new ZipArchive(fo, ZipArchiveMode.Create))
-            {
-                foreach (string name in order)
-                {
-                    ZipArchiveEntry e = zout.CreateEntry(name, CompressionLevel.Optimal);
-                    using (Stream s = e.Open()) { byte[] d = entries[name]; s.Write(d, 0, d.Length); }
-                }
-            }
-
-            msg = string.Format("转换 {0} 个单元格", cells);
-            return true;
-        }
-
-        private static string PlainText(string xml)
-        {
-            StringBuilder sb = new StringBuilder();
-            foreach (Match m in TRx.Matches(xml)) sb.Append(Unesc(m.Groups[1].Value));
-            if (sb.Length == 0)
-            {
-                Match m2 = Regex.Match(xml, @">([^<]+)<");
-                if (m2.Success) sb.Append(Unesc(m2.Groups[1].Value));
-            }
-            return sb.ToString();
-        }
-
-        private static string Attr(string attrs, string name)
-        {
-            Match m = Regex.Match(attrs, "\\b" + name + "=\"([^\"]*)\"");
-            return m.Success ? m.Groups[1].Value : null;
-        }
-
-        private static string Esc(string s)
-        {
-            return s.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
-        }
-
-        private static string Unesc(string s)
-        {
-            if (s.IndexOf('&') < 0) return s;
-            s = s.Replace("&lt;", "<").Replace("&gt;", ">").Replace("&quot;", "\"").Replace("&apos;", "'");
-            s = Regex.Replace(s, @"&#(\d+);", delegate (Match m)
-            {
-                int c;
-                if (int.TryParse(m.Groups[1].Value, out c) && c > 0 && c <= 0x10FFFF) return char.ConvertFromUtf32(c);
-                return m.Value;
-            });
-            s = Regex.Replace(s, @"&#x([0-9a-fA-F]+);", delegate (Match m)
-            {
-                int c;
-                if (int.TryParse(m.Groups[1].Value, System.Globalization.NumberStyles.HexNumber, null, out c)
-                    && c > 0 && c <= 0x10FFFF) return char.ConvertFromUtf32(c);
-                return m.Value;
-            });
-            return s.Replace("&amp;", "&");
+            return 0;
         }
     }
 }
